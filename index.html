@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Gone Easy - 2D Collision Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <span class="pulse-dot"></span>
+                <h1>PHYSICS GONE EASY</h1>
+                <span class="sub-badge">2D COLLISION LAB</span>
+            </div>
+            <div class="quick-status">
+                <div class="status-indicator">
+                    <span class="label">System State:</span>
+                    <span id="system-state-badge" class="badge idle">Idle</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="label">Audio:</span>
+                    <span id="speech-state-badge" class="badge offline">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- main grid -->
+        <main class="app-grid">
+            <!-- Sidebar Controls -->
+            <section class="sidebar-panel glass-panel">
+                <div class="panel-header">
+                    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg> Parameters Configuration</h2>
+                </div>
+
+                <div class="controls-container">
+                    <!-- Object 1 (Teal) -->
+                    <div class="control-card object-card teal-accent">
+                        <h3>Object 1 (Teal)</h3>
+                        <div class="control-group">
+                            <label>Mass: <span id="m1-val" class="mono">5.0</span> kg</label>
+                            <input type="range" id="m1-input" min="0.5" max="20" step="0.5" value="5.0">
+                        </div>
+                        <div class="control-row">
+                            <div class="control-group half">
+                                <label>Velocity X: <span id="v1x-val" class="mono">4.0</span> m/s</label>
+                                <input type="number" id="v1x-input" min="-15" max="15" step="0.5" value="4.0">
+                            </div>
+                            <div class="control-group half">
+                                <label>Velocity Y: <span id="v1y-val" class="mono">0.0</span> m/s</label>
+                                <input type="number" id="v1y-input" min="-15" max="15" step="0.5" value="0.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Object 2 (Coral) -->
+                    <div class="control-card object-card coral-accent">
+                        <h3>Object 2 (Coral)</h3>
+                        <div class="control-group">
+                            <label>Mass: <span id="m2-val" class="mono">3.0</span> kg</label>
+                            <input type="range" id="m2-input" min="0.5" max="20" step="0.5" value="3.0">
+                        </div>
+                        <div class="control-row">
+                            <div class="control-group half">
+                                <label>Velocity X: <span id="v2x-val" class="mono">-3.0</span> m/s</label>
+                                <input type="number" id="v2x-input" min="-15" max="15" step="0.5" value="-3.0">
+                            </div>
+                            <div class="control-group half">
+                                <label>Velocity Y: <span id="v2y-val" class="mono">0.0</span> m/s</label>
+                                <input type="number" id="v2y-input" min="-15" max="15" step="0.5" value="0.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Environmental and Collision Physics Settings -->
+                    <div class="control-card settings-card">
+                        <h3>Collision Properties</h3>
+                        
+                        <div class="control-group">
+                            <label>Elasticity (Restitution): <span id="e-val" class="mono">1.00</span></label>
+                            <input type="range" id="e-input" min="0" max="1" step="0.01" value="1.00">
+                        </div>
+                        
+                        <div class="preset-buttons">
+                            <button id="preset-elastic" class="btn btn-sm active">Elastic (e=1)</button>
+                            <button id="preset-inelastic" class="btn btn-sm">Inelastic (e=0.5)</button>
+                            <button id="preset-perfect-inelastic" class="btn btn-sm">Sticky (e=0)</button>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Speed Control -->
+                    <div class="control-card settings-card">
+                        <h3>Simulation Speed</h3>
+                        <div class="speed-slider-container">
+                            <input type="range" id="speed-input" min="0.1" max="2" step="0.1" value="1">
+                            <div class="ticks">
+                                <span>Slow</span>
+                                <span>1.0x (Normal)</span>
+                                <span>Fast</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Viewport Panel (Canvas and Audio) -->
+            <section class="main-panel">
+                <div class="canvas-container glass-panel">
+                    <canvas id="simulation-canvas"></canvas>
+                    
+                    <!-- Overlay Canvas Controls -->
+                    <div class="canvas-controls">
+                        <button id="btn-play" class="btn btn-primary" title="Play Simulation">
+                            <svg class="icon btn-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Play
+                        </button>
+                        <button id="btn-pause" class="btn btn-secondary" title="Pause Simulation" disabled>
+                            <svg class="icon btn-icon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pause
+                        </button>
+                        <button id="btn-step" class="btn btn-secondary" title="Step Frame">
+                            <svg class="icon btn-icon" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg> Step
+                        </button>
+                        <button id="btn-reset" class="btn btn-secondary" title="Reset Simulation">
+                            <svg class="icon btn-icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg> Reset
+                        </button>
+                    </div>
+
+                    <!-- Canvas Vector Adjust Prompt -->
+                    <div class="canvas-tip">
+                        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        Drag vector arrows in simulation to dynamically adjust initial velocities.
+                    </div>
+                </div>
+
+                <!-- Web Speech Narrator -->
+                <div class="audio-panel glass-panel">
+                    <div class="panel-header flex-header">
+                        <h2>
+                            <span class="sound-wave">
+                                <span></span><span></span><span></span><span></span>
+                            </span>
+                            Audio Commentary Engine
+                        </h2>
+                        <div class="audio-controls-header">
+                            <button id="btn-audio-mute" class="btn btn-circle" title="Mute Audio">
+                                <svg id="mute-icon" class="icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            </button>
+                            <select id="voice-select" class="voice-picker">
+                                <option value="" disabled selected>Select Speech Voice...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="audio-controls-fine">
+                        <div class="fine-group">
+                            <label>Rate: <span id="rate-val">1.0</span>x</label>
+                            <input type="range" id="rate-input" min="0.5" max="1.8" step="0.1" value="1.0">
+                        </div>
+                        <div class="fine-group">
+                            <label>Volume: <span id="vol-val">100</span>%</label>
+                            <input type="range" id="vol-input" min="0" max="1" step="0.1" value="1.0">
+                        </div>
+                    </div>
+
+                    <div class="transcript-box">
+                        <div class="transcript-prefix">Narration Transcript:</div>
+                        <div id="transcript-text" class="transcript-content">
+                            Welcome to <strong>Physics Gone Easy</strong>! Click Play to start the simulation, or adjust the mass and velocities first. I will explain the collision physics out loud as it happens!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Live Stats and Formulas -->
+            <section class="sidebar-panel glass-panel stats-formulas-panel">
+                <div class="panel-header">
+                    <h2><svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg> Live Physics Analysis</h2>
+                </div>
+
+                <div class="stats-container">
+                    <!-- Momentum Panel -->
+                    <div class="stats-card">
+                        <h3>Total Momentum Conservation</h3>
+                        
+                        <div class="live-math-line">
+                            <span class="math-sym">P<sub>init</sub></span> = <span id="math-p-init" class="mono highlight-value">0.00</span> kg·m/s
+                        </div>
+                        <div class="live-math-line">
+                            <span class="math-sym">P<sub>curr</sub></span> = <span id="math-p-curr" class="mono highlight-value">0.00</span> kg·m/s
+                        </div>
+
+                        <!-- Momentum Bar Indicator (Static Target vs Current) -->
+                        <div class="chart-label flex-header">
+                            <span>Conservation Tracker</span>
+                            <span id="momentum-error" class="badge ok">100% Conserved</span>
+                        </div>
+                        <div class="bar-chart-container">
+                            <div class="bar-fill momentum-bar" id="momentum-bar-fill" style="width: 100%;"></div>
+                        </div>
+
+                        <div class="vector-readouts">
+                            <div class="obj-readout teal">
+                                <span class="bullet"></span>
+                                Obj 1: <span id="p1-vector" class="mono">p = (0.00, 0.00)</span>
+                            </div>
+                            <div class="obj-readout coral">
+                                <span class="bullet"></span>
+                                Obj 2: <span id="p2-vector" class="mono">p = (0.00, 0.00)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kinetic Energy Panel -->
+                    <div class="stats-card">
+                        <h3>Kinetic Energy Conservation</h3>
+                        <div class="live-math-line">
+                            <span class="math-sym">KE<sub>init</sub></span> = <span id="math-ke-init" class="mono highlight-value">0.00</span> J
+                        </div>
+                        <div class="live-math-line">
+                            <span class="math-sym">KE<sub>curr</sub></span> = <span id="math-ke-curr" class="mono highlight-value">0.00</span> J
+                        </div>
+
+                        <!-- Kinetic Energy split bars -->
+                        <div class="ke-bars">
+                            <div class="ke-bar-row">
+                                <span class="ke-lbl">Initial Total:</span>
+                                <div class="ke-bar-bg"><div id="ke-bar-fill-init" class="ke-bar-fill init" style="width: 0%;"></div></div>
+                            </div>
+                            <div class="ke-bar-row">
+                                <span class="ke-lbl">Current Total:</span>
+                                <div class="ke-bar-bg"><div id="ke-bar-fill-curr" class="ke-bar-fill curr" style="width: 0%;"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="ke-loss-readout">
+                            Energy Retained: <span id="ke-retained-percent" class="mono">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Realtime Formulas explanation with plugged values -->
+                    <div class="stats-card math-explainer-card">
+                        <h3>The Governing Equations</h3>
+                        
+                        <div class="physics-formula">
+                            <div class="formula-title">Conservation of Momentum (2D Vector)</div>
+                            <div class="formula-latex">m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'</div>
+                            <div class="formula-plugged" id="formula-momentum-plug">
+                                5.0·v₁ + 3.0·v₂ = constant
+                            </div>
+                        </div>
+
+                        <div class="physics-formula">
+                            <div class="formula-title">Coefficient of Restitution (Collision Normal)</div>
+                            <div class="formula-latex">v₂n' - v₁n' = -e (v₂n - v₁n)</div>
+                            <div class="formula-plugged" id="formula-restitution-plug">
+                                v₂n' - v₁n' = -1.00 · (v₂n - v₁n)
+                            </div>
+                        </div>
+                        
+                        <div class="collision-narrative-summary">
+                            <span class="info-tag">INSIGHT</span>
+                            <p id="narrative-insight">Set velocities heading towards each other to trigger a collision and analyze the physics interaction.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>&copy; 2026 Physics Gone Easy &bull; Interactive 2D Rigid Body Collision Lab &bull; Created for Visual Learning</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="physics.js"></script>
+    <script src="audio.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>
